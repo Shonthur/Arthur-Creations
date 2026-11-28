@@ -166,8 +166,38 @@
           el('p', { 'class': 'gx-card-meta', text: meta || p.category })
         ])
       ]);
+      card.setAttribute('data-title', p.title);
       reveal(card, i);
       gridEl.appendChild(card);
+    });
+    teasers();
+  }
+
+  /* small review summary on each card: stars, short quote, round photo + name */
+  var revList = null;
+  function loadTeasers() {
+    if (!window.AVReviews || !AVReviews.enabled()) return;
+    AVReviews.approved().then(function (l) { revList = l; teasers(); }).catch(function () {});
+  }
+  function teasers() {
+    if (!revList || !revList.length) return;
+    var key = function (t) { return String(t || '').trim().toLowerCase(); };
+    Array.prototype.forEach.call(gridEl.querySelectorAll('.gx-card'), function (card) {
+      if (card.querySelector('.gx-card-rev')) return;
+      var mine = revList.filter(function (r) { return key(r.project) === key(card.getAttribute('data-title')); });
+      if (!mine.length) return;
+      var r = mine[0], n = Math.round(mine.reduce(function (a, x) { return a + (Number(x.rating) || 0); }, 0) / mine.length);
+      var q = String(r.message || '').replace(/\s+/g, ' ');
+      if (q.length > 80) q = q.slice(0, 77).replace(/\s+\S*$/, '') + '...';
+      var ini = (r.name || '?').split(/\s+/).map(function (w) { return w[0]; }).slice(0, 2).join('').toUpperCase();
+      var av = el('span', { 'class': 'gx-rev-av' });
+      if (/^data:image\/|^https:\/\//.test(r.photo || '')) { var im = new Image(); im.src = r.photo; im.alt = ''; im.referrerPolicy = 'no-referrer'; av.appendChild(im); } else av.textContent = ini;
+      var box = el('div', { 'class': 'gx-card-rev' }, [
+        n ? el('span', { 'class': 'gx-rev-stars', 'aria-label': n + ' out of 5 stars', text: '\u2605'.repeat(n) + '\u2606'.repeat(5 - n) }) : null,
+        el('span', { 'class': 'gx-rev-q', text: '\u201C' + q + '\u201D' }),
+        el('span', { 'class': 'gx-rev-by' }, [av, el('span', { text: r.name + (mine.length > 1 ? '  +' + (mine.length - 1) + ' more' : '') })])
+      ]);
+      card.querySelector('.gx-card-body').appendChild(box);
     });
   }
 
@@ -701,6 +731,7 @@
         } else {
           renderFilters();
           renderGrid();
+          loadTeasers();
         }
         route();
       })
