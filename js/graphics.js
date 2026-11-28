@@ -193,6 +193,7 @@
       var av = el('span', { 'class': 'gx-rev-av' });
       if (/^data:image\/|^https:\/\//.test(r.photo || '')) { var im = new Image(); im.src = r.photo; im.alt = ''; im.referrerPolicy = 'no-referrer'; av.appendChild(im); } else av.textContent = ini;
       var box = el('div', { 'class': 'gx-card-rev' }, [
+        el('span', { 'class': 'gx-rev-label', text: 'Client review' }),
         n ? el('span', { 'class': 'gx-rev-stars', 'aria-label': n + ' out of 5 stars', text: '\u2605'.repeat(n) + '\u2606'.repeat(5 - n) }) : null,
         el('span', { 'class': 'gx-rev-q', text: '\u201C' + q + '\u201D' }),
         el('span', { 'class': 'gx-rev-by' }, [av, el('span', { text: r.name + (mine.length > 1 ? '  +' + (mine.length - 1) + ' more' : '') })])
@@ -244,6 +245,7 @@
       var sec = el('section', { 'class': 'gx-wrap gx-reviews' });
       var total = mine.reduce(function (a, r) { return a + (Number(r.rating) || 0); }, 0);
       var avg = total / mine.length;
+      sec.appendChild(el('span', { 'class': 'gx-rev-label', text: 'Client reviews' }));
       sec.appendChild(el('h3', { text: 'What the client said' }));
       if (total) sec.appendChild(el('p', { 'class': 'gx-rev-avg', text: '\u2605 ' + avg.toFixed(1) + ' out of 5 (' + plural(mine.length, 'review') + ')' }));
       var grid = el('div', { 'class': 'ex-testi' });
