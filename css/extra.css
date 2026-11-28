@@ -204,3 +204,5 @@ html[data-theme="dark"] .cb-pct{color:#111}
 html[data-theme="dark"] .gx-rev-av{color:#111}
 .gx-rev-av img{width:100%;height:100%;object-fit:cover}
 @media(max-width:620px){.gx-rev-q{display:none}}
+.gx-rev-label{display:inline-block;justify-self:start;font-size:.64rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--ex-accent)}
+.gx-reviews .gx-rev-label{font-size:.72rem;margin-bottom:4px}

@@ -258,6 +258,32 @@
       "source": "browser"
     },
     {
+      "slug": "epic-foods-business-card",
+      "title": "Epic Foods Business card",
+      "category": "Business Card",
+      "year": "2026",
+      "tools": [
+        "Adobe Illustrator",
+        "Adobe Photoshop"
+      ],
+      "description": "Professional business cards for a restaurant business.",
+      "order": 0,
+      "pdf": null,
+      "pages": [
+        {
+          "full": "p01.webp",
+          "thumb": "t01.webp",
+          "w": 1838,
+          "h": 2600,
+          "color": "#ffffff"
+        }
+      ],
+      "hash": "restored1",
+      "build": 0,
+      "added": "2026-11-14",
+      "source": "browser"
+    },
+    {
       "slug": "rina-days",
       "title": "Epic Foods Calendar",
       "category": "Calendars",

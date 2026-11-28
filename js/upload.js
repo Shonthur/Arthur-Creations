@@ -498,6 +498,14 @@
       var existingAt = -1;
       index.projects.forEach(function (p, i) { if (p.slug === entry.slug) existingAt = i; });
       var existing = existingAt > -1 ? index.projects[existingAt] : null;
+      // Same file name but a different design title: keep both. Give the new one its own name.
+      if (existing && String(existing.title || '').trim().toLowerCase() !== String(entry.title || '').trim().toLowerCase()) {
+        var base = entry.slug, n = 2;
+        var taken = function (sl) { return index.projects.some(function (p) { return p.slug === sl; }); };
+        while (taken(base + '-' + n)) n++;
+        entry.slug = item.slug = base + '-' + n;
+        existing = null; existingAt = -1;
+      }
       if (existing) entry.order = existing.order || 0;
       var added = (existing && existing.added) || new Date().toISOString().slice(0, 10);
       entry.added = added;
