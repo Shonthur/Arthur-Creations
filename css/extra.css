@@ -188,3 +188,9 @@ html[data-theme="dark"] .rv-step legend b{color:#111}
 .cb-pct{display:inline-block;background:var(--ex-accent);color:#fff;font-weight:800;font-size:.8rem;letter-spacing:.04em;border-radius:999px;padding:4px 12px;margin-bottom:10px}
 html[data-theme="dark"] .cb-pct{color:#111}
 .cb-offers .sx-card h3{margin:0 0 6px}.cb-offers .sx-card p{margin:0;color:var(--gx-muted)}
+
+/* reviews on a graphics project page */
+.gx-reviews{margin:40px auto 10px}
+.gx-reviews h3{margin:0 0 6px;font-size:1.4rem;color:var(--gx-navy)}
+.gx-rev-avg{margin:0 0 16px;color:#f5a623;font-weight:700}
+.gx-reviews .ex-testi{justify-content:start}

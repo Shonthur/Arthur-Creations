@@ -76,10 +76,11 @@
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function safeImg(u) { return typeof u === 'string' && /^(data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+|https:\/\/[^\s"'<>]+|[\w.\/-]+)$/.test(u) ? u : ''; }
   /* one review card (HTML string): banner, stars, words, round photo */
-  function card(t) {
+  function card(t, o) {
+    o = o || {};
     var n = Math.max(0, Math.min(5, Math.round(Number(t.rating) || 0)));
     var ini = (t.name || '?').split(/\s+/).map(function (w) { return w[0]; }).slice(0, 2).join('').toUpperCase();
-    var ph = safeImg(t.photo), im = safeImg(t.image);
+    var ph = safeImg(t.photo), im = o.noImage ? '' : safeImg(t.image);
     var av = ph ? '<img src="' + esc(ph) + '" alt="" loading="lazy" referrerpolicy="no-referrer">' : esc(ini);
     var sub = [t.role, t.project].filter(Boolean).map(esc).join(' &middot; ');
     return '<figure class="ex-t">' +
