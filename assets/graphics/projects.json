@@ -24,7 +24,8 @@
       "hash": "mwyttnxi",
       "build": 0,
       "added": "2026-11-27",
-      "source": "browser"
+      "source": "browser",
+      "client": "Kasimba Clan"
     },
     {
       "slug": "letterhead",
@@ -49,7 +50,8 @@
       "hash": "mwytergd",
       "build": 0,
       "added": "2026-11-27",
-      "source": "browser"
+      "source": "browser",
+      "client": "Herman Properties"
     },
     {
       "slug": "herman-properties-uganda-brochure-v2",
@@ -84,7 +86,8 @@
       "hash": "mwyt1rxs",
       "build": 0,
       "added": "2026-11-27",
-      "source": "browser"
+      "source": "browser",
+      "client": "Herman Properties"
     },
     {
       "slug": "calendar",
@@ -153,7 +156,8 @@
       "hash": "mwyswx0y",
       "build": 0,
       "added": "2026-11-27",
-      "source": "browser"
+      "source": "browser",
+      "client": "Herman Properties"
     },
     {
       "slug": "final-flier",
@@ -179,7 +183,8 @@
       "hash": "mwgyayxt",
       "build": 0,
       "added": "2026-11-14",
-      "source": "browser"
+      "source": "browser",
+      "client": "Herman Properties"
     },
     {
       "slug": "epic-food-hub-letterhead-improved",
@@ -204,7 +209,8 @@
       "hash": "mwgx9cpx",
       "build": 0,
       "added": "2026-11-14",
-      "source": "browser"
+      "source": "browser",
+      "client": "Epic Foods"
     },
     {
       "slug": "receipt",
@@ -229,7 +235,8 @@
       "hash": "mwgvou1e",
       "build": 0,
       "added": "2026-11-14",
-      "source": "browser"
+      "source": "browser",
+      "client": "Epic Foods"
     },
     {
       "slug": "business-card",
@@ -255,7 +262,8 @@
       "hash": "mwyt7fh2",
       "build": 0,
       "added": "2026-11-14",
-      "source": "browser"
+      "source": "browser",
+      "client": "Herman Properties"
     },
     {
       "slug": "epic-foods-business-card",
@@ -281,7 +289,8 @@
       "hash": "restored1",
       "build": 0,
       "added": "2026-11-14",
-      "source": "browser"
+      "source": "browser",
+      "client": "Epic Foods"
     },
     {
       "slug": "rina-days",
@@ -297,6 +306,13 @@
       "order": 0,
       "pdf": null,
       "pages": [
+        {
+          "full": "p07.webp",
+          "thumb": "t07.webp",
+          "w": 1838,
+          "h": 2600,
+          "color": "#535e46"
+        },
         {
           "full": "p01.webp",
           "thumb": "t01.webp",
@@ -338,19 +354,13 @@
           "w": 1838,
           "h": 2600,
           "color": "#ffffff"
-        },
-        {
-          "full": "p07.webp",
-          "thumb": "t07.webp",
-          "w": 1838,
-          "h": 2600,
-          "color": "#535e46"
         }
       ],
       "hash": "mwguzed3",
       "build": 0,
       "added": "2026-11-14",
-      "source": "browser"
+      "source": "browser",
+      "client": "Epic Foods"
     },
     {
       "slug": "flyer",
@@ -372,7 +382,8 @@
       ],
       "hash": "de87d336fc841861",
       "build": 2,
-      "added": "2026-11-14"
+      "added": "2026-11-14",
+      "client": "Epic Foods"
     },
     {
       "slug": "my-brocure",
@@ -405,7 +416,8 @@
       ],
       "hash": "bc1c9be234834845",
       "build": 2,
-      "added": "2026-11-14"
+      "added": "2026-11-14",
+      "client": "Epic Foods"
     }
   ]
 }

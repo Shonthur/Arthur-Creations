@@ -137,7 +137,36 @@
       return state.filter === 'All' || p.category === state.filter;
     });
 
-    list.forEach(function (p, i) {
+    /* group by client: newest client first, each with a heading */
+    var groups = {}, order = [];
+    var known = state.projects.map(function (p) { return p.client; }).filter(Boolean);
+    function clientOf(p) {
+      if (p.client) return p.client;
+      var t = String(p.title || '').toLowerCase();
+      for (var k = 0; k < known.length; k++) if (t.indexOf(known[k].toLowerCase()) === 0) return known[k];
+      return 'More designs';
+    }
+    list.forEach(function (p) {
+      var c = clientOf(p);
+      if (!groups[c]) { groups[c] = { name: c, items: [], newest: '' }; order.push(c); }
+      groups[c].items.push(p);
+      if ((p.added || '') > groups[c].newest) groups[c].newest = p.added || '';
+    });
+    order.sort(function (a, b) {
+      if (a === 'More designs') return 1; if (b === 'More designs') return -1;
+      return groups[b].newest.localeCompare(groups[a].newest) || groups[b].items.length - groups[a].items.length;
+    });
+    var flat = [];
+    order.forEach(function (c) { groups[c].items.forEach(function (p, j) { flat.push({ p: p, head: j === 0 ? groups[c] : null }); }); });
+
+    flat.forEach(function (entry, i) {
+      var p = entry.p;
+      if (entry.head) {
+        gridEl.appendChild(el('div', { 'class': 'gx-group' }, [
+          el('h3', { text: entry.head.name }),
+          el('span', { text: plural(entry.head.items.length, 'design') })
+        ]));
+      }
       var cover = p.pages[0];
       var img = el('img', {
         src: assetUrl(p, cover.thumb),
