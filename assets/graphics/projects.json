@@ -1,6 +1,32 @@
 {
   "projects": [
     {
+      "slug": "graduation-card",
+      "title": "Kasimba Clan Invitation Card",
+      "category": "Banners",
+      "year": "2026",
+      "tools": [
+        "Adobe illustrator",
+        "Adobe Photoshop"
+      ],
+      "description": "Graduation party Invitation Card.",
+      "order": 0,
+      "pdf": null,
+      "pages": [
+        {
+          "full": "p01.webp",
+          "thumb": "t01.webp",
+          "w": 1838,
+          "h": 2600,
+          "color": "#f6ece5"
+        }
+      ],
+      "hash": "mx10f5hh",
+      "build": 0,
+      "added": "2026-11-28",
+      "source": "browser"
+    },
+    {
       "slug": "mary",
       "title": "Street Parade Banner",
       "category": "Banners",
