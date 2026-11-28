@@ -206,3 +206,12 @@ html[data-theme="dark"] .gx-rev-av{color:#111}
 @media(max-width:620px){.gx-rev-q{display:none}}
 .gx-rev-label{display:inline-block;justify-self:start;font-size:.64rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--ex-accent)}
 .gx-reviews .gx-rev-label{font-size:.72rem;margin-bottom:4px}
+
+/* graphics gallery: groups by client, tidy cards */
+.gx-group{grid-column:1/-1;display:flex;align-items:baseline;gap:12px;margin:18px 0 -6px;padding-bottom:10px;border-bottom:2px solid var(--gx-line)}
+.gx-group:first-child{margin-top:0}
+.gx-group h3{margin:0;font-family:"Poppins","Inter",sans-serif;font-size:1.3rem;color:var(--gx-navy)}
+.gx-group span{font-size:.82rem;font-weight:600;color:var(--ex-accent);text-transform:uppercase;letter-spacing:.08em}
+.gx-card-body{flex:1;display:flex;flex-direction:column}
+.gx-card-rev{margin-top:auto}
+.gx-card-meta{margin-bottom:12px!important}
