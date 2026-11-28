@@ -202,6 +202,27 @@
     if (was) window.scrollTo(0, state.scrollY || 0);
   }
 
+  /* approved client reviews for this project (matched by project name) */
+  function showReviews(p) {
+    if (!window.AVReviews || !AVReviews.enabled()) return;
+    var key = function (t) { return String(t || '').trim().toLowerCase(); };
+    var slug = p.slug;
+    AVReviews.approved().then(function (list) {
+      if (state.shown !== slug) return;
+      var mine = list.filter(function (r) { return key(r.project) === key(p.title); });
+      if (!mine.length) return;
+      var sec = el('section', { 'class': 'gx-wrap gx-reviews' });
+      var total = mine.reduce(function (a, r) { return a + (Number(r.rating) || 0); }, 0);
+      var avg = total / mine.length;
+      sec.appendChild(el('h3', { text: 'What the client said' }));
+      if (total) sec.appendChild(el('p', { 'class': 'gx-rev-avg', text: '\u2605 ' + avg.toFixed(1) + ' out of 5 (' + plural(mine.length, 'review') + ')' }));
+      var grid = el('div', { 'class': 'ex-testi' });
+      grid.innerHTML = mine.map(function (r) { return AVReviews.card(r, { noImage: true }); }).join('');
+      sec.appendChild(grid);
+      projectEl.appendChild(sec);
+    }).catch(function () { /* reviews are optional */ });
+  }
+
   function showProject(p) {
     if (state.shown === p.slug) return;
     if (!state.shown) state.scrollY = window.scrollY;
@@ -264,6 +285,7 @@
 
     projectEl.appendChild(head);
     projectEl.appendChild(pages);
+    showReviews(p);
     window.scrollTo(0, 0);
   }
 
