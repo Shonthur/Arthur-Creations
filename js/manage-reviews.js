@@ -63,7 +63,7 @@
   $('mr-signin').addEventListener('click', function () { R.signIn().catch(function (e) { msg('Sign-in failed: ' + e.message, true); }); });
   $('mr-signout').addEventListener('click', function () { R.signOut(); });
   /* pick work already on the Graphics page: fills the project name and picture */
-  var workImg = '', workSel = $('mr-work'), projects = [], G = null;
+  var workImg = '', projects = [], G = null, chosen = '';
   function loadImg(src) { return new Promise(function (res, rej) { var i = new Image(); i.onload = function () { res(i); }; i.onerror = rej; i.src = src; }); }
   /* a picture of up to 4 covers side by side, for reviews of a whole group */
   function collage(list) {
@@ -78,34 +78,48 @@
       return c.toDataURL('image/jpeg', 0.8);
     });
   }
+  function thumb(p) { return '../assets/graphics/' + p.slug + '/' + p.pages[0].thumb; }
+  function tile(cls, imgs, title, sub, onPick) {
+    var b = el('button', cls); b.type = 'button';
+    var box = el('span', 'mr-th'); imgs.forEach(function (u) { var i = new Image(); i.src = u; i.alt = ''; i.loading = 'lazy'; box.appendChild(i); });
+    var t = el('span', 'mr-tt'); t.appendChild(el('strong', '', title)); t.appendChild(el('small', '', sub));
+    b.appendChild(box); b.appendChild(t); b.addEventListener('click', onPick); return b;
+  }
+  function setSheet(open) { $('mr-sheet').hidden = !open; $('mr-open').setAttribute('aria-expanded', open ? 'true' : 'false'); }
+  function showChosen(imgs, title, sub) {
+    var box = $('mr-chosen'); box.textContent = ''; box.hidden = false;
+    var th = el('span', 'mr-th'); imgs.forEach(function (u) { var i = new Image(); i.src = u; i.alt = ''; th.appendChild(i); });
+    var t = el('span', 'mr-tt'); t.appendChild(el('strong', '', title)); t.appendChild(el('small', '', sub));
+    var x = el('button', 'sx-btn sx-btn-sm sx-btn-ghost', 'Change'); x.type = 'button'; x.addEventListener('click', function () { setSheet(true); });
+    var c = el('button', 'sx-btn sx-btn-sm sx-btn-ghost', 'Clear'); c.type = 'button'; c.addEventListener('click', clearChoice);
+    box.appendChild(th); box.appendChild(t); box.appendChild(x); box.appendChild(c);
+    $('mr-open').hidden = true;
+  }
+  function clearChoice() { workImg = ''; chosen = ''; $('mr-chosen').hidden = true; $('mr-open').hidden = false; $('mr-worknote').textContent = ''; }
+  function choose(kind, key, title, imgs, sub) {
+    chosen = kind + '|' + key; workImg = ''; setSheet(false); showChosen(imgs, title, sub);
+    $('mr-make').elements.project.value = title;
+    var note = $('mr-worknote'); note.textContent = 'Loading the picture...';
+    var job = kind === 'group'
+      ? collage(projects.filter(function (p) { return G.clientOf(p) === key; }))
+      : fetch('../assets/graphics/' + key + '/' + projects.filter(function (p) { return p.slug === key; })[0].pages[0].full).then(function (r) { return r.blob(); }).then(function (b) { return R.shrink(b, 1000, 0.78, false); });
+    job.then(function (d) { if (chosen !== kind + '|' + key) return; workImg = d; note.textContent = kind === 'group' ? 'The review will show under the "' + key + '" heading on the Graphics page.' : 'This work\'s picture will show on the review.'; })
+      .catch(function () { note.textContent = 'Could not load the picture. You can upload one below.'; });
+  }
+  $('mr-open').addEventListener('click', function () { setSheet($('mr-sheet').hidden); });
   fetch('../assets/graphics/projects.json').then(function (r) { return r.json(); }).then(function (d) {
     projects = (d.projects || []).filter(function (p) { return p.pages && p.pages.length; });
     G = GXClients.build(projects);
-    var og1 = document.createElement('optgroup'); og1.label = 'One design';
-    projects.forEach(function (p) {
-      var o = document.createElement('option'); o.value = 'one|' + p.slug + '|' + p.pages[0].full; o.textContent = p.title + ' (' + p.category + ')'; o.setAttribute('data-title', p.title);
-      og1.appendChild(o);
-    });
-    var og2 = document.createElement('optgroup'); og2.label = 'A whole group of designs';
     G.clients.forEach(function (c) {
       if (c === 'More designs') return;
-      var n = projects.filter(function (p) { return G.clientOf(p) === c; }).length;
-      var o = document.createElement('option'); o.value = 'group|' + c; o.textContent = c + ' (all ' + n + ' designs)'; o.setAttribute('data-title', c);
-      og2.appendChild(o);
+      var mine = projects.filter(function (p) { return G.clientOf(p) === c; }).sort(function (a, b) { return GXClients.rank(a) - GXClients.rank(b); });
+      var covers = mine.slice(0, 3).map(thumb);
+      $('mr-groups').appendChild(tile('mr-tile mr-group', covers, c, 'All ' + mine.length + ' designs', function () { choose('group', c, c, covers, 'Whole group, ' + mine.length + ' designs'); }));
     });
-    workSel.appendChild(og2); workSel.appendChild(og1);
+    projects.forEach(function (p) {
+      $('mr-designs').appendChild(tile('mr-tile', [thumb(p)], p.title, p.category, function () { choose('one', p.slug, p.title, [thumb(p)], p.category); }));
+    });
   }).catch(function () {});
-  workSel.addEventListener('change', function () {
-    var o = workSel.options[workSel.selectedIndex], note = $('mr-worknote'); workImg = '';
-    if (!workSel.value) { note.textContent = ''; return; }
-    $('mr-make').elements.project.value = o.getAttribute('data-title');
-    var parts = workSel.value.split('|'); note.textContent = 'Loading the picture...';
-    var job = parts[0] === 'group'
-      ? collage(projects.filter(function (p) { return G.clientOf(p) === parts[1]; }))
-      : fetch('../assets/graphics/' + parts[1] + '/' + parts[2]).then(function (r) { return r.blob(); }).then(function (b) { return R.shrink(b, 1000, 0.78, false); });
-    job.then(function (d) { workImg = d; note.textContent = parts[0] === 'group' ? 'The review will show under the "' + parts[1] + '" heading on the Graphics page.' : 'This work\'s picture will show on the review.'; })
-      .catch(function () { note.textContent = 'Could not load the picture. You can upload one below.'; });
-  });
   $('mr-copy').addEventListener('click', function () { copy($('mr-link').value); msg('Link copied.'); });
 
   $('mr-make').addEventListener('submit', function (e) {
@@ -117,7 +131,7 @@
     (file ? R.shrink(file, 1000, 0.78, false) : Promise.resolve(workImg))
       .then(function (img) { return R.createInvite({ name: name, project: project, image: img }); })
       .then(function (code) {
-        var link = linkFor(code); f.reset(); workImg = ''; $('mr-worknote').textContent = '';
+        var link = linkFor(code); f.reset(); clearChoice();
         $('mr-link').value = link; $('mr-result').hidden = false;
         var text = 'Hello ' + name + ', thank you for choosing Avalon Corporate Solutions for ' + project + '. Could you please share a short review? It takes about one minute: ' + link;
         $('mr-wa').href = 'https://wa.me/?text=' + encodeURIComponent(text);
