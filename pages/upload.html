@@ -89,6 +89,26 @@
                     </section>
                 </div>
 
+                <section class="up-card ex-admin" id="ge-panel" hidden>
+                    <h2>Edit a design on the Graphics page</h2>
+                    <p>Change the name, client, category, year, tools or description of a design you already uploaded. You can also choose which page is the cover.</p>
+                    <div class="ex-form">
+                        <label class="ex-field ex-wide"><span>Design</span><select id="ge-pick"><option value="">Loading...</option></select></label>
+                        <div id="ge-form" hidden style="display:contents">
+                            <label class="ex-field ex-wide"><span>Name *</span><input type="text" id="ge-title" autocomplete="off" placeholder="Kasimba Clan Graduation card"></label>
+                            <label class="ex-field"><span>Client (group)</span><input type="text" id="ge-client" list="ge-clients" autocomplete="off" placeholder="Epic Foods"></label>
+                            <label class="ex-field"><span>Category</span><input type="text" id="ge-cat" list="ge-cats" autocomplete="off" placeholder="Business Card"></label>
+                            <label class="ex-field"><span>Year</span><input type="text" id="ge-year" autocomplete="off" placeholder="2026"></label>
+                            <label class="ex-field"><span>Tools (separate with commas)</span><input type="text" id="ge-tools" autocomplete="off" placeholder="Adobe Illustrator, Adobe Photoshop"></label>
+                            <label class="ex-field ex-wide"><span>Description</span><textarea id="ge-desc"></textarea></label>
+                            <label class="ex-field"><span>Cover page</span><select id="ge-cover"></select></label>
+                            <p class="ex-hint">Tip: name it with the client first, for example "Kasimba Clan Graduation card", and it joins that client's group by itself. If you rename a design that already has a client review, the review may stop showing under it. Keep the same name to keep the review.</p>
+                            <div class="ex-send"><button type="button" class="up-btn" id="ge-save">Save changes</button></div>
+                        </div>
+                        <span id="ge-msg" role="status" class="ex-hint"></span>
+                    </div>
+                    <datalist id="ge-cats"></datalist><datalist id="ge-clients"></datalist>
+                </section>
                 <section class="up-card ex-admin" id="ex-admin" hidden>
                     <h2>Client testimonials</h2>
                     <p>Add a review a client sent you. Only add it after the client allowed you to publish it. It appears in the "What clients say" section on the home page.</p>
@@ -113,5 +133,6 @@
     <script src="../js/extra.js" defer></script>
     <script src="../js/upload.js"></script>
     <script src="../js/testimonials-admin.js"></script>
+    <script src="../js/graphics-edit.js"></script>
 </body>
 </html>

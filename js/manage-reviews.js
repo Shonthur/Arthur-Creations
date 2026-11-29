@@ -63,22 +63,47 @@
   $('mr-signin').addEventListener('click', function () { R.signIn().catch(function (e) { msg('Sign-in failed: ' + e.message, true); }); });
   $('mr-signout').addEventListener('click', function () { R.signOut(); });
   /* pick work already on the Graphics page: fills the project name and picture */
-  var workImg = '', workSel = $('mr-work');
-  fetch('../assets/graphics/projects.json').then(function (r) { return r.json(); }).then(function (d) {
-    (d.projects || []).forEach(function (p) {
-      if (!p.pages || !p.pages.length) return;
-      var o = document.createElement('option'); o.value = p.slug + '|' + p.pages[0].full; o.textContent = p.title + ' (' + p.category + ')'; o.setAttribute('data-title', p.title);
-      workSel.appendChild(o);
+  var workImg = '', workSel = $('mr-work'), projects = [], G = null;
+  function loadImg(src) { return new Promise(function (res, rej) { var i = new Image(); i.onload = function () { res(i); }; i.onerror = rej; i.src = src; }); }
+  /* a picture of up to 4 covers side by side, for reviews of a whole group */
+  function collage(list) {
+    var items = list.slice().sort(function (a, b) { return GXClients.rank(a) - GXClients.rank(b); }).slice(0, 4);
+    return Promise.all(items.map(function (p) { return loadImg('../assets/graphics/' + p.slug + '/' + p.pages[0].thumb); })).then(function (ims) {
+      var cw = 250, ch = 354, c = document.createElement('canvas'); c.width = cw * ims.length; c.height = ch;
+      var g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height);
+      ims.forEach(function (im, i) {
+        var k = Math.max(cw / im.naturalWidth, ch / im.naturalHeight), w = im.naturalWidth * k, h = im.naturalHeight * k;
+        g.save(); g.beginPath(); g.rect(i * cw, 0, cw, ch); g.clip(); g.drawImage(im, i * cw + (cw - w) / 2, (ch - h) / 2, w, h); g.restore();
+      });
+      return c.toDataURL('image/jpeg', 0.8);
     });
+  }
+  fetch('../assets/graphics/projects.json').then(function (r) { return r.json(); }).then(function (d) {
+    projects = (d.projects || []).filter(function (p) { return p.pages && p.pages.length; });
+    G = GXClients.build(projects);
+    var og1 = document.createElement('optgroup'); og1.label = 'One design';
+    projects.forEach(function (p) {
+      var o = document.createElement('option'); o.value = 'one|' + p.slug + '|' + p.pages[0].full; o.textContent = p.title + ' (' + p.category + ')'; o.setAttribute('data-title', p.title);
+      og1.appendChild(o);
+    });
+    var og2 = document.createElement('optgroup'); og2.label = 'A whole group of designs';
+    G.clients.forEach(function (c) {
+      if (c === 'More designs') return;
+      var n = projects.filter(function (p) { return G.clientOf(p) === c; }).length;
+      var o = document.createElement('option'); o.value = 'group|' + c; o.textContent = c + ' (all ' + n + ' designs)'; o.setAttribute('data-title', c);
+      og2.appendChild(o);
+    });
+    workSel.appendChild(og2); workSel.appendChild(og1);
   }).catch(function () {});
   workSel.addEventListener('change', function () {
     var o = workSel.options[workSel.selectedIndex], note = $('mr-worknote'); workImg = '';
     if (!workSel.value) { note.textContent = ''; return; }
-    var f = $('mr-make').elements.project; f.value = o.getAttribute('data-title');
+    $('mr-make').elements.project.value = o.getAttribute('data-title');
     var parts = workSel.value.split('|'); note.textContent = 'Loading the picture...';
-    fetch('../assets/graphics/' + parts[0] + '/' + parts[1]).then(function (r) { return r.blob(); })
-      .then(function (b) { return R.shrink(b, 1000, 0.78, false); })
-      .then(function (d) { workImg = d; note.textContent = 'This work\'s picture will show on the review.'; })
+    var job = parts[0] === 'group'
+      ? collage(projects.filter(function (p) { return G.clientOf(p) === parts[1]; }))
+      : fetch('../assets/graphics/' + parts[1] + '/' + parts[2]).then(function (r) { return r.blob(); }).then(function (b) { return R.shrink(b, 1000, 0.78, false); });
+    job.then(function (d) { workImg = d; note.textContent = parts[0] === 'group' ? 'The review will show under the "' + parts[1] + '" heading on the Graphics page.' : 'This work\'s picture will show on the review.'; })
       .catch(function () { note.textContent = 'Could not load the picture. You can upload one below.'; });
   });
   $('mr-copy').addEventListener('click', function () { copy($('mr-link').value); msg('Link copied.'); });

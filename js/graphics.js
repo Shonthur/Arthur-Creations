@@ -137,58 +137,26 @@
       return state.filter === 'All' || p.category === state.filter;
     });
 
-    /* group by client: newest client first, each with a heading.
-       A design's client is its "client" field if set, otherwise the title without the product word
-       (for example "Herman Properties Poster" -> "Herman Properties"). A new client gets its own group. */
+    /* group by client (see js/gx-clients.js): pinned clients first, then newest; inside a client a fixed order */
     var groups = {}, order = [];
-    var PRODUCT = /\s+(calendars?|flyers?|fliers?|posters?|brochures?|brocures?|business\s*cards?|receipts?|invoices?|letter\s*heads?|banners?|logos?|designs?|v\d+|new|final|improved|20\d\d)$/i;
-    function derive(t) {
-      var x = String(t || '').trim(), prev;
-      do { prev = x; x = x.replace(PRODUCT, ''); } while (x !== prev);
-      return x.trim();
-    }
-    var canon = {};
-    state.projects.forEach(function (p) { if (p.client) canon[p.client.toLowerCase()] = p.client; });
-    function clientOf(p) {
-      var c = p.client || derive(p.title);
-      if (!p.client && /^(calendars?|flyers?|fliers?|posters?|brochures?|brocures?|business\s*cards?|receipts?|invoices?|letter\s*heads?|banners?|logos?|designs?|untitled)$/i.test(String(p.title || '').trim())) return 'More designs';
-      if (!c) return 'More designs';
-      var k = c.toLowerCase();
-      if (!canon[k]) canon[k] = c.replace(/\b\w/g, function (m) { return m.toUpperCase(); });
-      return canon[k];
-    }
-    /* order inside a client: calendar, design/poster, brochure, business card, receipt, letterhead last */
-    function rank(p) {
-      var t = (p.title + ' ' + p.slug).toLowerCase(), c = String(p.category || '').toLowerCase();
-      if (/letter\s*-?head/.test(t)) return 9;
-      if (/calendar/.test(c + ' ' + t)) return 1;
-      if (/receipt|invoice/.test(c + ' ' + t)) return 8;
-      if (/business/.test(c + ' ' + t)) return 6;
-      if (/brochure|brocure/.test(c + ' ' + t)) return 4;
-      if (/banner|flyer|flier|poster|design/.test(c + ' ' + t)) return 2;
-      return 7;
-    }
+    var G = GXClients.build(state.projects), clientOf = G.clientOf, rank = GXClients.rank;
     list.forEach(function (p, idx) {
       var c = clientOf(p);
-      if (!groups[c]) { groups[c] = { name: c, items: [], newest: '' }; order.push(c); }
+      if (!groups[c]) { groups[c] = { name: c, items: [] }; order.push(c); }
       groups[c].items.push({ p: p, r: rank(p), i: idx });
-      if ((p.added || '') > groups[c].newest) groups[c].newest = p.added || '';
     });
     order.forEach(function (c) {
       groups[c].items.sort(function (a, b) { return a.r - b.r || a.i - b.i; });
       groups[c].items = groups[c].items.map(function (x) { return x.p; });
     });
-    order.sort(function (a, b) {
-      if (a === 'More designs') return 1; if (b === 'More designs') return -1;
-      return groups[b].newest.localeCompare(groups[a].newest) || groups[b].items.length - groups[a].items.length;
-    });
+    order.sort(function (a, b) { return G.clients.indexOf(a) - G.clients.indexOf(b); });
     var flat = [];
     order.forEach(function (c) { groups[c].items.forEach(function (p, j) { flat.push({ p: p, head: j === 0 ? groups[c] : null }); }); });
 
     flat.forEach(function (entry, i) {
       var p = entry.p;
       if (entry.head) {
-        gridEl.appendChild(el('div', { 'class': 'gx-group' }, [
+        gridEl.appendChild(el('div', { 'class': 'gx-group', 'data-client': entry.head.name }, [
           el('h3', { text: entry.head.name }),
           el('span', { text: plural(entry.head.items.length, 'design') })
         ]));
@@ -237,6 +205,16 @@
   function teasers() {
     if (!revList || !revList.length) return;
     var key = function (t) { return String(t || '').trim().toLowerCase(); };
+    Array.prototype.forEach.call(gridEl.querySelectorAll('.gx-group'), function (head) {
+      var nm = String(head.getAttribute('data-client') || '').trim().toLowerCase();
+      var gr = revList.filter(function (r) { return String(r.project || '').trim().toLowerCase() === nm; });
+      if (!gr.length || (head.nextSibling && head.nextSibling.className === 'gx-group-rev')) return;
+      var box = el('div', { 'class': 'gx-group-rev' });
+      box.innerHTML = gr.slice(0, 2).map(function (r) { return AVReviews.card(r, { noImage: true }); }).join('');
+      var lab = el('span', { 'class': 'gx-rev-label', text: 'Client review' });
+      box.insertBefore(lab, box.firstChild);
+      head.parentNode.insertBefore(box, head.nextSibling);
+    });
     Array.prototype.forEach.call(gridEl.querySelectorAll('.gx-card'), function (card) {
       if (card.querySelector('.gx-card-rev')) return;
       var mine = revList.filter(function (r) { return key(r.project) === key(card.getAttribute('data-title')); });
