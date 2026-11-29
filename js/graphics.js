@@ -208,12 +208,16 @@
     Array.prototype.forEach.call(gridEl.querySelectorAll('.gx-group'), function (head) {
       var nm = String(head.getAttribute('data-client') || '').trim().toLowerCase();
       var gr = revList.filter(function (r) { return String(r.project || '').trim().toLowerCase() === nm; });
-      if (!gr.length || (head.nextSibling && head.nextSibling.className === 'gx-group-rev')) return;
+      if (!gr.length || head.getAttribute('data-rev')) return;
+      head.setAttribute('data-rev', '1');
       var box = el('div', { 'class': 'gx-group-rev' });
       box.innerHTML = gr.slice(0, 2).map(function (r) { return AVReviews.card(r, { noImage: true }); }).join('');
-      var lab = el('span', { 'class': 'gx-rev-label', text: 'Client review' });
+      var lab = el('span', { 'class': 'gx-rev-label', text: 'Client review of ' + head.getAttribute('data-client') });
       box.insertBefore(lab, box.firstChild);
-      head.parentNode.insertBefore(box, head.nextSibling);
+      /* put it after the last design of this group, not under the heading */
+      var last = head, n = head.nextSibling;
+      while (n && !(n.classList && n.classList.contains('gx-group'))) { last = n; n = n.nextSibling; }
+      last.parentNode.insertBefore(box, last.nextSibling);
     });
     Array.prototype.forEach.call(gridEl.querySelectorAll('.gx-card'), function (card) {
       if (card.querySelector('.gx-card-rev')) return;
