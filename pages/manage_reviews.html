@@ -39,7 +39,12 @@
 <div id="mr-list" hidden>
 <h2 style="margin:28px 0 12px">1. Create a review link</h2>
 <form class="ex-form rv-make" id="mr-make" novalidate>
-<label class="ex-field ex-wide"><span>Work already on your website (optional): one design, or a whole group such as Epic Foods</span><select name="work" id="mr-work"><option value="">Choose a design or a whole group...</option></select><em class="rv-count" id="mr-worknote" style="text-align:left"></em></label>
+<div class="ex-field ex-wide" id="mr-picker"><span>Work already on your website (optional)</span>
+<input type="hidden" id="mr-work" value="">
+<button type="button" class="sx-btn sx-btn-ghost mr-open" id="mr-open">Choose a design or a whole group</button>
+<div class="mr-chosen" id="mr-chosen" hidden></div>
+<div class="mr-sheet" id="mr-sheet" hidden><h4>A whole group</h4><div class="mr-groups" id="mr-groups"></div><h4>One design</h4><div class="mr-designs" id="mr-designs"></div></div>
+<em class="rv-count" id="mr-worknote" style="text-align:left"></em></div>
 <label class="ex-field"><span>Client name *</span><input type="text" name="name" required maxlength="80" placeholder="For example: Namagembe Rose"></label>
 <label class="ex-field"><span>Project *</span><input type="text" name="project" required maxlength="100" placeholder="For example: Kasimba Clan welcome banner"></label>
 <label class="ex-field ex-wide"><span>Photo of the finished work (optional; a picked work above is used if you add none)</span><input type="file" name="image" accept="image/*"></label>
