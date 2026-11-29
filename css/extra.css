@@ -217,9 +217,11 @@ html[data-theme="dark"] .gx-rev-av{color:#111}
 .gx-card-meta{margin-bottom:12px!important}
 
 /* review for a whole group of designs */
-.gx-group-rev{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,420px));gap:16px;align-items:start}
+.gx-group-rev{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,340px));gap:14px;align-items:start;margin-top:-6px}
 .gx-group-rev .gx-rev-label{grid-column:1/-1;margin-bottom:-6px}
-.gx-group-rev .ex-t{padding:20px}
+.gx-group-rev .ex-t{padding:16px;gap:12px;font-size:.92rem}
+.gx-group-rev .ex-t blockquote::before{height:20px;font-size:2.2rem}
+.gx-group-rev .ex-t .ex-av{width:42px;height:42px}
 
 /* work picker on the owner reviews page (works on phones) */
 .mr-open{width:100%;justify-content:center}
