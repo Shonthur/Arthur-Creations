@@ -59,5 +59,31 @@
     if (/banner|flyer|flier|poster|design/.test(a)) return 2;
     return 7;
   }
-  window.GXClients = { build: build, rank: rank, derive: derive, PIN: PIN };
+  /* Match approved reviews to designs. A review belongs to a client group when its project is exactly the
+     client name. Otherwise it goes to the design with the same name (or an earlier name / slug), or the one
+     whose name, slug and description contain all the words of the review's project. */
+  function norm(t) { return String(t || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim(); }
+  var STOP = { the: 1, and: 1, of: 1, for: 1, a: 1, an: 1 };
+  function toks(t) { return norm(t).split(' ').filter(function (w) { return w && !STOP[w]; }); }
+  function assign(reviews, projects, clients) {
+    var bySlug = {}, byGroup = {}, cn = {};
+    clients.forEach(function (c) { cn[norm(c)] = c; });
+    reviews.forEach(function (r) {
+      var pn = norm(r.project);
+      if (cn[pn]) { (byGroup[cn[pn]] = byGroup[cn[pn]] || []).push(r); return; }
+      var best = null, bs = 0;
+      projects.forEach(function (p) {
+        var al = p.aliases || [], names = [p.title, p.slug].concat(al).map(norm), sc = 0;
+        if (names.indexOf(pn) > -1) sc = 1000;
+        else {
+          var hay = ' ' + norm([p.title, p.slug, al.join(' '), p.description].join(' ')) + ' ', t = toks(r.project);
+          if (t.length >= 2 && t.every(function (w) { return hay.indexOf(w) > -1; })) sc = t.length;
+        }
+        if (sc > bs) { bs = sc; best = p; }
+      });
+      if (best) (bySlug[best.slug] = bySlug[best.slug] || []).push(r);
+    });
+    return { bySlug: bySlug, byGroup: byGroup };
+  }
+  window.GXClients = { build: build, rank: rank, derive: derive, assign: assign, PIN: PIN };
 })();

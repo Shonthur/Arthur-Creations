@@ -60,6 +60,7 @@
     if (cur < 0) return;
     var p = data.projects[cur], title = $('ge-title').value.trim();
     if (!title) { say('The name cannot be empty.', true); return; }
+    if (p.title && p.title !== title) { p.aliases = p.aliases || []; if (p.aliases.indexOf(p.title) < 0) p.aliases.push(p.title); }
     p.title = title;
     var c = $('ge-client').value.trim(); if (c) p.client = c; else delete p.client;
     p.category = $('ge-cat').value.trim() || p.category;

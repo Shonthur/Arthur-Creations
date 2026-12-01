@@ -190,6 +190,7 @@
         ])
       ]);
       card.setAttribute('data-title', p.title);
+      card.setAttribute('data-slug', p.slug);
       reveal(card, i);
       gridEl.appendChild(card);
     });
@@ -204,10 +205,9 @@
   }
   function teasers() {
     if (!revList || !revList.length) return;
-    var key = function (t) { return String(t || '').trim().toLowerCase(); };
+    var rv = GXClients.assign(revList, state.projects, GXClients.build(state.projects).clients);
     Array.prototype.forEach.call(gridEl.querySelectorAll('.gx-group'), function (head) {
-      var nm = String(head.getAttribute('data-client') || '').trim().toLowerCase();
-      var gr = revList.filter(function (r) { return String(r.project || '').trim().toLowerCase() === nm; });
+      var gr = rv.byGroup[head.getAttribute('data-client')] || [];
       if (!gr.length || head.getAttribute('data-rev')) return;
       head.setAttribute('data-rev', '1');
       var box = el('div', { 'class': 'gx-group-rev' });
@@ -221,7 +221,7 @@
     });
     Array.prototype.forEach.call(gridEl.querySelectorAll('.gx-card'), function (card) {
       if (card.querySelector('.gx-card-rev')) return;
-      var mine = revList.filter(function (r) { return key(r.project) === key(card.getAttribute('data-title')); });
+      var mine = rv.bySlug[card.getAttribute('data-slug')] || [];
       if (!mine.length) return;
       var r = mine[0], n = Math.round(mine.reduce(function (a, x) { return a + (Number(x.rating) || 0); }, 0) / mine.length);
       var q = String(r.message || '').replace(/\s+/g, ' ');
@@ -277,7 +277,7 @@
     var slug = p.slug;
     AVReviews.approved().then(function (list) {
       if (state.shown !== slug) return;
-      var mine = list.filter(function (r) { return key(r.project) === key(p.title); });
+      var mine = GXClients.assign(list, state.projects, GXClients.build(state.projects).clients).bySlug[p.slug] || [];
       if (!mine.length) return;
       var sec = el('section', { 'class': 'gx-wrap gx-reviews' });
       var total = mine.reduce(function (a, r) { return a + (Number(r.rating) || 0); }, 0);
