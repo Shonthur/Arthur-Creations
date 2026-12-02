@@ -6,6 +6,7 @@
   var burger = document.getElementById("sx-burger");
   var menu = document.getElementById("sx-menu");
   if (burger && menu) {
+    burger.innerHTML = '<span class="bl"></span><span class="bl"></span><span class="bl"></span>';
     burger.addEventListener("click", function () {
       var open = menu.classList.toggle("sx-open");
       burger.setAttribute("aria-expanded", open ? "true" : "false");
