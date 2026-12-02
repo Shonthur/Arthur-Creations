@@ -79,7 +79,9 @@
     var b = document.createElement('button');
     b.type = 'button'; b.className = 'mx-btn'; b.setAttribute('data-i18n-keep', ''); b.textContent = 'Install app';
     b.addEventListener('click', function () { deferred.prompt(); deferred.userChoice.finally(function () { b.remove(); deferred = null; }); });
-    host.appendChild(b);
+    var ft = $('.sx-footer .sx-wrap') || $('.sx-footer');
+    var box = document.createElement('div'); box.className = 'mx-install'; box.appendChild(b);
+    if (ft) ft.appendChild(box); else host.appendChild(b);
     if (lang === 'lg') translate(true);
   });
 

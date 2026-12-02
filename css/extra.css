@@ -262,7 +262,7 @@ html[data-theme="dark"] .gx-rev-av{color:#111}
 .pay-ask{margin:0 0 14px;color:var(--gx-muted)}
 /* language + install */
 .mx-tools{position:fixed;left:12px;bottom:12px;z-index:60;display:flex;gap:8px}
-.mx-btn{border:1px solid var(--gx-line);background:var(--gx-card,#fff);color:inherit;border-radius:999px;padding:8px 14px;font:600 .82rem "Inter",sans-serif;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.12)}
+.mx-btn{border:1px solid rgba(128,128,128,.55);background:transparent;color:inherit;border-radius:999px;padding:8px 14px;font:600 .82rem "Inter",sans-serif;cursor:pointer}
 .mx-btn:hover{border-color:var(--ex-accent)}
 /* order page */
 .od-grid{display:grid;grid-template-columns:1.4fr 1fr;gap:24px;align-items:start}
@@ -287,3 +287,5 @@ html[data-theme="dark"] .gx-rev-av{color:#111}
 .mx-tools.mx-inline{position:static;display:inline-flex;align-items:center;margin-right:8px}
 .mx-tools.mx-inline .mx-btn{box-shadow:none;padding:7px 12px}
 @media (max-width:600px){.mx-tools.mx-inline{margin-right:6px}.mx-tools.mx-inline .mx-btn{padding:6px 10px;font-size:.75rem}}
+.mx-install{margin-top:18px}.mx-install .mx-btn{color:#fff;border-color:rgba(255,255,255,.5)}
+.mx-tools.mx-inline .mx-btn{color:inherit}
