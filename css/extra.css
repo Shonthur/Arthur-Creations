@@ -320,3 +320,21 @@ html[data-theme="dark"] .mx-tools.mx-inline .mx-btn,html[data-theme="dark"] .mx-
 }
 @media (prefers-reduced-motion:reduce){.sx-menu,.sx-menu li,.sx-burger .bl{transition:none!important}}
 @media (max-width:1100px){.sx-menu a.sx-btn{text-align:center}}
+
+/* menu floats over the page (no pushing content down), with a dimmed, blurred backdrop for depth */
+@media (max-width:1100px){
+  .sx-menu{position:absolute;left:0;right:0;top:100%;max-height:none;overflow:hidden;visibility:hidden;opacity:0;
+    transform:translateY(-16px);clip-path:inset(0 0 100% 0);border-radius:0 0 20px 20px;border-top:0;
+    transition:transform .45s cubic-bezier(.2,.7,.2,1),opacity .3s ease,clip-path .45s cubic-bezier(.2,.7,.2,1),visibility 0s linear .45s}
+  .sx-menu.sx-open{max-height:none;visibility:visible;opacity:1;transform:none;clip-path:inset(0 0 0 0);border-top:0;
+    box-shadow:0 34px 60px -24px rgba(8,16,32,.55),0 2px 0 var(--gx-line);transition-delay:0s}
+  .sx-menu ul{padding:8px 24px 22px}
+  .sx-scrim{position:fixed;inset:0;z-index:49;background:rgba(8,16,32,.5);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);opacity:0;visibility:hidden;transition:opacity .35s ease,visibility 0s linear .35s}
+  .sx-scrim.on{opacity:1;visibility:visible;transition-delay:0s}
+}
+@media (min-width:1101px){.sx-scrim{display:none}}
+@media (prefers-reduced-motion:reduce){.sx-scrim{transition:none}}
+/* hide Google Translate bars */
+.goog-te-banner-frame,.skiptranslate>iframe,#goog-gt-tt,.goog-tooltip,.goog-te-balloon-frame{display:none!important}
+body{top:0!important}.goog-text-highlight{background:none!important;box-shadow:none!important}
+#gt-el{display:none}

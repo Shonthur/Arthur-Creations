@@ -7,14 +7,21 @@
   var menu = document.getElementById("sx-menu");
   if (burger && menu) {
     burger.innerHTML = '<span class="bl"></span><span class="bl"></span><span class="bl"></span>';
-    burger.addEventListener("click", function () {
-      var open = menu.classList.toggle("sx-open");
+    var scrim = document.createElement("div");
+    scrim.className = "sx-scrim";
+    document.body.appendChild(scrim);
+    var setMenu = function (open) {
+      menu.classList.toggle("sx-open", open);
+      scrim.classList.toggle("on", open);
       burger.setAttribute("aria-expanded", open ? "true" : "false");
-    });
+    };
+    burger.addEventListener("click", function () { setMenu(!menu.classList.contains("sx-open")); });
+    scrim.addEventListener("click", function () { setMenu(false); });
+    menu.addEventListener("click", function (e) { if (e.target.closest("a")) setMenu(false); });
+    window.addEventListener("resize", function () { if (window.innerWidth > 1100) setMenu(false); });
     document.addEventListener("keydown", function (e) {
       if (e.key === "Escape" && menu.classList.contains("sx-open")) {
-        menu.classList.remove("sx-open");
-        burger.setAttribute("aria-expanded", "false");
+        setMenu(false);
         burger.focus();
       }
     });

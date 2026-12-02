@@ -82,10 +82,11 @@
     var ft = $('.sx-footer .sx-wrap') || $('.sx-footer');
     var box = document.createElement('div'); box.className = 'mx-install'; box.appendChild(b);
     if (ft) ft.appendChild(box); else host.appendChild(b);
-    if (lang === 'lg') translate(true);
   });
 
-  /* ---- 7. English / Luganda ---- */
+  /* ---- 7. English / Luganda ----
+     Luganda uses the free Google website translator for EVERY sentence (reviews included).
+     If that cannot load (blocked or offline), the small word list in assets/i18n-lg.json is used instead. */
   var dict = null, lang = store('av-lang') === 'lg' ? 'lg' : 'en';
   var orig = new WeakMap();
   var SKIP = { SCRIPT: 1, STYLE: 1, NOSCRIPT: 1, TEXTAREA: 1, INPUT: 1 };
@@ -103,40 +104,42 @@
         }
       } else if (orig.has(t)) { t.nodeValue = orig.get(t); orig.delete(t); }
     });
-    Array.prototype.forEach.call(root.querySelectorAll ? root.querySelectorAll('[placeholder]') : [], function (el) {
-      var p = el.getAttribute('placeholder');
-      if (toLg) { if (dict[p]) { if (!el.hasAttribute('data-ph')) el.setAttribute('data-ph', p); el.setAttribute('placeholder', dict[p]); } }
-      else if (el.hasAttribute('data-ph')) { el.setAttribute('placeholder', el.getAttribute('data-ph')); el.removeAttribute('data-ph'); }
-    });
   }
-  var busy = false, mo = null;
-  function translate(toLg) {
-    if (!dict && toLg) return;
-    busy = true;
-    walk(document.body, toLg);
-    document.documentElement.lang = toLg ? 'lg' : 'en';
-    busy = false;
+  function useDict() {
+    getJSON('../assets/i18n-lg.json').then(function (d) {
+      dict = d; walk(document.body, true); document.documentElement.lang = 'lg';
+      if (window.MutationObserver) {
+        var t; new MutationObserver(function () { clearTimeout(t); t = setTimeout(function () { walk(document.body, true); }, 150); })
+          .observe(document.body, { childList: true, subtree: true });
+      }
+    }).catch(function () {});
+  }
+  function setCookie(v) {
+    var host = location.hostname, exp = v ? '' : ';expires=Thu, 01 Jan 1970 00:00:00 GMT';
+    document.cookie = 'googtrans=' + (v || '') + ';path=/' + exp;
+    document.cookie = 'googtrans=' + (v || '') + ';path=/;domain=' + host + exp;
+  }
+  function startGoogle() {
+    var holder = document.createElement('div'); holder.id = 'gt-el'; document.body.appendChild(holder);
+    document.querySelectorAll('.sx-brand, .av-lock').forEach(function (e) { e.setAttribute('translate', 'no'); e.classList.add('notranslate'); });
+    window.gtInit = function () {
+      try { new google.translate.TranslateElement({ pageLanguage: 'en', includedLanguages: 'lg,en', autoDisplay: false }, 'gt-el'); } catch (e) { useDict(); }
+    };
+    var sc = document.createElement('script');
+    sc.src = 'https://translate.google.com/translate_a/element.js?cb=gtInit';
+    sc.onerror = useDict;
+    document.head.appendChild(sc);
+    setTimeout(function () { if (!window.google || !window.google.translate) useDict(); }, 6000);
   }
   var langBtn = document.createElement('button');
   langBtn.type = 'button'; langBtn.className = 'mx-btn'; langBtn.setAttribute('aria-label', 'Change language');
-  function paint() { langBtn.textContent = lang === 'lg' ? 'EN' : 'LG'; langBtn.title = lang === 'lg' ? 'Switch to English' : 'Switch to Luganda'; }
-  paint();
+  langBtn.textContent = lang === 'lg' ? 'EN' : 'LG';
+  langBtn.title = lang === 'lg' ? 'Switch to English' : 'Switch to Luganda';
   host.insertBefore(langBtn, host.firstChild);
-  function setLang(l) {
-    lang = l; store('av-lang', l); paint();
-    var go = function () { translate(l === 'lg'); };
-    if (l === 'lg' && !dict) getJSON('../assets/i18n-lg.json').then(function (d) { dict = d; go(); watch(); }).catch(function () { lang = 'en'; paint(); });
-    else { go(); watch(); }
-  }
-  function watch() {
-    if (mo || !window.MutationObserver) return;
-    var t;
-    mo = new MutationObserver(function () {
-      if (busy || lang !== 'lg') return;
-      clearTimeout(t); t = setTimeout(function () { translate(true); }, 120);
-    });
-    mo.observe(document.body, { childList: true, subtree: true });
-  }
-  langBtn.addEventListener('click', function () { setLang(lang === 'lg' ? 'en' : 'lg'); });
-  if (lang === 'lg') window.addEventListener('load', function () { setLang('lg'); });
+  langBtn.addEventListener('click', function () {
+    if (lang === 'lg') { store('av-lang', 'en'); setCookie(''); }
+    else { store('av-lang', 'lg'); setCookie('/en/lg'); }
+    location.reload();
+  });
+  if (lang === 'lg') { setCookie('/en/lg'); startGoogle(); }
 })();
