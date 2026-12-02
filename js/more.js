@@ -79,7 +79,9 @@
     var b = document.createElement('button');
     b.type = 'button'; b.className = 'mx-btn'; b.setAttribute('data-i18n-keep', ''); b.textContent = 'Install app';
     b.addEventListener('click', function () { deferred.prompt(); deferred.userChoice.finally(function () { b.remove(); deferred = null; }); });
-    host.appendChild(b);
+    var ft = $('.sx-footer .sx-wrap') || $('.sx-footer');
+    var box = document.createElement('div'); box.className = 'mx-install'; box.appendChild(b);
+    if (ft) ft.appendChild(box); else host.appendChild(b);
     if (lang === 'lg') translate(true);
   });
 
@@ -117,7 +119,7 @@
   }
   var langBtn = document.createElement('button');
   langBtn.type = 'button'; langBtn.className = 'mx-btn'; langBtn.setAttribute('aria-label', 'Change language');
-  function paint() { langBtn.textContent = lang === 'lg' ? 'English' : 'Luganda'; }
+  function paint() { langBtn.textContent = lang === 'lg' ? 'EN' : 'LG'; langBtn.title = lang === 'lg' ? 'Switch to English' : 'Switch to Luganda'; }
   paint();
   host.insertBefore(langBtn, host.firstChild);
   function setLang(l) {
