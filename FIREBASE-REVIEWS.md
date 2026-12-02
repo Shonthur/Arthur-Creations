@@ -57,3 +57,20 @@ What the rules do: no link, no review. A review can only be created once per lin
 2. Type the client name and project, add a photo of the finished work (optional), press **Create link**.
 3. Press **Send on WhatsApp** (or Copy link) and send it to the client.
 4. When she submits, her review appears under **Waiting for your approval**. Press **Approve and publish**.
+
+
+## Project status links (new rule)
+
+In Firebase > Firestore Database > Rules, add this block next to the `invites` and `reviews` blocks, inside `match /databases/{database}/documents { ... }`, then press Publish:
+
+```
+    match /statuses/{code} {
+      allow get: if true;
+      allow list, create, update, delete: if isOwner();
+    }
+```
+
+## Other files you can edit
+
+- `assets/payment.json`: your Mobile Money numbers and the deposit rule. Empty numbers stay hidden.
+- `assets/i18n-lg.json`: the Luganda words (draft, please have a Luganda speaker check them).

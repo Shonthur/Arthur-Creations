@@ -1,0 +1,14 @@
+{
+  "name": "Avalon Corporate Solutions",
+  "short_name": "Avalon",
+  "description": "Websites, graphic design, video and IT support in Uganda.",
+  "start_url": "pages/homepage.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#142a37",
+  "theme_color": "#142a37",
+  "icons": [
+    { "src": "assets/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "assets/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
