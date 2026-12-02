@@ -150,6 +150,20 @@
     approved: function () { return byStatus('approved'); },
     pending: function () { return byStatus('pending'); },
     approve: function (id) { return init().then(function (x) { return x.F.updateDoc(x.F.doc(x.db, 'reviews', id), { status: 'approved' }); }); },
-    remove: function (id) { return init().then(function (x) { return x.F.deleteDoc(x.F.doc(x.db, 'reviews', id)); }); }
+    remove: function (id) { return init().then(function (x) { return x.F.deleteDoc(x.F.doc(x.db, 'reviews', id)); }); },
+    /* project status pages: statuses/{code}; anyone with the link can read, only the owner can write */
+    status: function (code) { return one('statuses', code); },
+    statuses: function () { return init().then(function (x) { return x.F.getDocs(x.F.collection(x.db, 'statuses')); }).then(rows); },
+    saveStatus: function (code, d) {
+      return init().then(function (x) {
+        return x.F.setDoc(x.F.doc(x.db, 'statuses', code), {
+          name: String(d.name || '').slice(0, 80), project: String(d.project || '').slice(0, 100),
+          stage: Math.max(0, Math.min(4, +d.stage || 0)), note: String(d.note || '').slice(0, 400),
+          updated: x.F.serverTimestamp()
+        });
+      }).then(function () { return code; });
+    },
+    newCode: makeCode,
+    deleteStatus: function (code) { return init().then(function (x) { return x.F.deleteDoc(x.F.doc(x.db, 'statuses', code)); }); }
   };
 })();

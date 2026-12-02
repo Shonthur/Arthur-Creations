@@ -10,18 +10,27 @@
   var state = {
     projects: [],
     filter: 'All',
+    query: '',
     shown: '',          // slug of the project currently on screen ('' = grid)
     scrollY: 0,
     lbPushed: false,    // true when the viewer was opened by a click (has its own history entry)
     opener: null
   };
 
+  var searchEl = document.getElementById('gx-search');
   var homeEl = document.getElementById('gx-home');
   var projectEl = document.getElementById('gx-project');
   var gridEl = document.getElementById('gx-grid');
   var filtersEl = document.getElementById('gx-filters');
   var countEl = document.getElementById('gx-count');
   var baseTitle = document.title;
+  if (searchEl) {
+    var tmr;
+    searchEl.addEventListener('input', function () {
+      clearTimeout(tmr);
+      tmr = setTimeout(function () { state.query = searchEl.value.trim(); if (state.projects.length) renderGrid(); }, 150);
+    });
+  }
 
   /* ---------- small helpers ---------- */
   function el(tag, attrs, kids) {
@@ -134,8 +143,13 @@
   function renderGrid() {
     gridEl.textContent = '';
     var list = state.projects.filter(function (p) {
-      return state.filter === 'All' || p.category === state.filter;
+      if (!(state.filter === 'All' || p.category === state.filter)) return false;
+      if (!state.query) return true;
+      var hay = [p.title, p.client, p.category, p.description, (p.tools || []).join(' '), p.year].join(' ').toLowerCase();
+      return state.query.toLowerCase().split(/\s+/).every(function (w) { return hay.indexOf(w) > -1; });
     });
+    var none = document.getElementById('gx-none');
+    if (none) none.hidden = list.length > 0;
 
     /* group by client (see js/gx-clients.js): pinned clients first, then newest; inside a client a fixed order */
     var groups = {}, order = [];
@@ -313,7 +327,16 @@
     viewBtn.appendChild(document.createTextNode('View in full screen'));
     viewBtn.addEventListener('click', function () { openFrom(p, 0, viewBtn); });
 
-    var actions = el('div', { 'class': 'gx-actions' }, [viewBtn]);
+    var shareUrl = location.href.split('#')[0] + '#' + encodeURIComponent(p.slug);
+    var wa = el('a', { 'class': 'gx-btn gx-btn-ghost', target: '_blank', rel: 'noopener',
+      href: 'https://wa.me/?text=' + encodeURIComponent('Look at this design: ' + p.title + ' (Avalon Corporate Solutions) ' + shareUrl), text: 'Share on WhatsApp' });
+    var cp = el('button', { 'class': 'gx-btn gx-btn-ghost', type: 'button', text: 'Copy link' });
+    cp.addEventListener('click', function () {
+      var done = function () { cp.textContent = 'Link copied'; setTimeout(function () { cp.textContent = 'Copy link'; }, 2000); };
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(shareUrl).then(done, function () { window.prompt('Copy this link', shareUrl); });
+      else window.prompt('Copy this link', shareUrl);
+    });
+    var actions = el('div', { 'class': 'gx-actions' }, [viewBtn, wa, cp]);
 
     var back = el('a', { 'class': 'gx-back', href: '#' });
     back.innerHTML = ICON.back;

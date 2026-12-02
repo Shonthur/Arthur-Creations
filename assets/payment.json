@@ -1,0 +1,9 @@
+{
+  "_help": "Edit this file to show your payment details on the website. Leave a number empty and that method is hidden. Nothing here is made up: fill in your own real numbers and names.",
+  "rule": "To start the work, a deposit of 50% is paid. The rest is paid when the final design or website is delivered.",
+  "methods": [
+    { "name": "MTN Mobile Money", "number": "", "account_name": "" },
+    { "name": "Airtel Money", "number": "", "account_name": "" }
+  ],
+  "note": "After you pay, send me the transaction message on WhatsApp so I can confirm it."
+}
