@@ -1,6 +1,59 @@
 {
   "projects": [
     {
+      "slug": "salon-design-by-arthur-copy-1",
+      "title": "Mars salon poster",
+      "category": "Posters",
+      "year": "2027",
+      "tools": [
+        "Adobe Illistrator & Photoshop"
+      ],
+      "description": "",
+      "order": 0,
+      "pdf": null,
+      "pages": [
+        {
+          "full": "p01.webp",
+          "thumb": "t01.webp",
+          "w": 1733,
+          "h": 2600,
+          "color": "#99645f"
+        },
+        {
+          "full": "p02.webp",
+          "thumb": "t02.webp",
+          "w": 1733,
+          "h": 2600,
+          "color": "#9c5d58"
+        },
+        {
+          "full": "p03.webp",
+          "thumb": "t03.webp",
+          "w": 1733,
+          "h": 2600,
+          "color": "#fffdfe"
+        },
+        {
+          "full": "p04.webp",
+          "thumb": "t04.webp",
+          "w": 1733,
+          "h": 2600,
+          "color": "#690c10"
+        },
+        {
+          "full": "p05.webp",
+          "thumb": "t05.webp",
+          "w": 1733,
+          "h": 2600,
+          "color": "#8d4a2e"
+        }
+      ],
+      "hash": "mxge2v2h",
+      "build": 0,
+      "added": "2026-12-09",
+      "source": "browser"
+    },
+    {
       "slug": "graduation-card",
       "title": "Kasimba Clan Invitation Card",
       "category": "Banners",
