@@ -207,10 +207,10 @@
     var x = cv.getContext('2d'), W, H, flakes = [];
     var size = function () { W = cv.width = innerWidth; H = cv.height = innerHeight; };
     size(); window.addEventListener('resize', size);
-    var count = innerWidth < 700 ? 34 : 70;
+    var count = innerWidth < 700 ? 26 : 55;
     for (var i = 0; i < count; i++) flakes.push({
-      x: Math.random() * W, y: Math.random() * H, r: 2 + Math.random() * 6, v: .35 + Math.random() * .9,
-      s: Math.random() * 6, a: Math.random() * 6, spin: (Math.random() - .5) * .02, crystal: Math.random() < .45
+      x: Math.random() * W, y: Math.random() * H, r: 2 + Math.random() * 6, v: 12 + Math.random() * 22,
+      s: Math.random() * 6, a: Math.random() * 6, spin: (Math.random() - .5) * .6, crystal: Math.random() < .45
     });
     function crystal(f) {
       x.save(); x.translate(f.x, f.y); x.rotate(f.a); x.lineWidth = Math.max(1, f.r / 5); x.lineCap = 'round';
@@ -224,16 +224,18 @@
       }
       x.stroke(); x.restore();
     }
-    (function tick() {
+    var last = 0;
+    (function tick(t) {
+      var dt = last ? Math.min((t - last) / 1000, .1) : 0; last = t;
       var dark = document.documentElement.getAttribute('data-theme') === 'dark';
-      var col = dark ? 'rgba(255,255,255,.85)' : 'rgba(86,140,205,.85)';
+      var col = dark ? 'rgba(255,255,255,.6)' : 'rgba(86,140,205,.7)';
       x.clearRect(0, 0, W, H); x.fillStyle = col; x.strokeStyle = col;
       flakes.forEach(function (f) {
-        f.y += f.v; f.s += .01; f.x += Math.sin(f.s) * .45; f.a += f.spin;
+        f.y += f.v * dt; f.s += .6 * dt; f.x += Math.sin(f.s) * 10 * dt; f.a += f.spin * dt;
         if (f.y > H + 10) { f.y = -10; f.x = Math.random() * W; }
         if (f.crystal) crystal(f); else { x.beginPath(); x.arc(f.x, f.y, f.r / 2.6, 0, 6.3); x.fill(); }
       });
       requestAnimationFrame(tick);
-    })();
+    })(0);
   })();
 })();
