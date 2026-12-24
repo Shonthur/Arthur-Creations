@@ -149,39 +149,91 @@
     var preview = /[?&]festive=1\b/.test(location.search);
     var season = (m === 12 && d >= 15) || (m === 1 && d <= 5);
     if (!season && !preview) return;
-    var key = 'av-festive-' + (m === 1 ? now.getFullYear() - 1 : now.getFullYear());
-    if (!preview && store(key) === 'x') return;
-    var msg = (m === 12 && d <= 25 && d >= 15) ? 'Merry Christmas from all of us at Avalon Corporate Solutions.'
-      : (m === 12 && d > 25) ? 'Happy holidays from Avalon Corporate Solutions. Thank you for your trust this year.'
-      : (m === 1) ? 'Happy New Year! Avalon Corporate Solutions wishes you a bright and successful ' + now.getFullYear() + '.'
-      : 'Happy holidays from Avalon Corporate Solutions.';
-    if (preview && !season) msg = 'Merry Christmas from all of us at Avalon Corporate Solutions.';
-    var bar = document.createElement('div');
-    bar.className = 'fv-bar'; bar.setAttribute('role', 'status');
-    bar.innerHTML = '<span class="fv-star" aria-hidden="true">\u2728</span><span class="fv-msg"></span><button type="button" class="fv-x" aria-label="Close greeting">\u00d7</button>';
-    bar.querySelector('.fv-msg').textContent = msg;
-    document.body.insertBefore(bar, document.body.firstChild);
-    bar.querySelector('.fv-x').addEventListener('click', function () {
-      bar.classList.add('fv-out'); setTimeout(function () { bar.remove(); stop(); }, 350); store(key, 'x');
-    });
-    /* gentle snow on the page top, off for people who prefer less motion */
-    var cv = null, raf = 0;
-    function stop() { cancelAnimationFrame(raf); if (cv) cv.remove(); }
-    if (!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) {
-      cv = document.createElement('canvas'); cv.className = 'fv-snow'; document.body.appendChild(cv);
-      var x = cv.getContext('2d'), W, H, flakes = [];
-      var size = function () { W = cv.width = innerWidth; H = cv.height = innerHeight; };
-      size(); window.addEventListener('resize', size);
-      for (var i = 0; i < (innerWidth < 700 ? 28 : 55); i++) flakes.push({ x: Math.random() * W, y: Math.random() * H, r: 1 + Math.random() * 2.4, v: .4 + Math.random() * .9, s: Math.random() * 6 });
-      (function tick() {
-        x.clearRect(0, 0, W, H); x.fillStyle = 'rgba(255,255,255,.8)';
-        flakes.forEach(function (f) {
-          f.y += f.v; f.s += .01; f.x += Math.sin(f.s) * .4;
-          if (f.y > H) { f.y = -5; f.x = Math.random() * W; }
-          x.beginPath(); x.arc(f.x, f.y, f.r, 0, 6.3); x.fill();
-        });
-        raf = requestAnimationFrame(tick);
-      })();
+    var yr = (m === 1 ? now.getFullYear() - 1 : now.getFullYear());
+    var keyBar = 'av-festive-bar-' + yr, keyCard = 'av-festive-card-' + yr;
+    var xmas = (m === 12 && d <= 25) || (preview && !season), ny = m === 1;
+    var head = xmas ? 'Merry Christmas' : ny ? 'Happy New Year' : 'Happy Holidays';
+    var msg = xmas ? 'Wishing you and your loved ones joy, peace and good health this Christmas.'
+      : ny ? 'May ' + now.getFullYear() + ' bring you growth, new opportunities and success in everything you do.'
+      : 'Thank you for trusting Avalon Corporate Solutions this year. We wish you a restful season.';
+    var short = xmas ? 'Merry Christmas from all of us at Avalon Corporate Solutions.'
+      : ny ? 'Happy New Year! Avalon Corporate Solutions wishes you a bright and successful ' + now.getFullYear() + '.'
+      : 'Happy holidays from Avalon Corporate Solutions. Thank you for your trust this year.';
+
+    /* top bar */
+    var bar = null;
+    if (preview || store(keyBar) !== 'x') {
+      bar = document.createElement('div');
+      bar.className = 'fv-bar'; bar.setAttribute('role', 'status');
+      bar.innerHTML = '<span class="fv-star" aria-hidden="true">\u2744</span><span class="fv-msg"></span><span class="fv-star" aria-hidden="true">\u2728</span><button type="button" class="fv-x" aria-label="Close greeting">\u00d7</button>';
+      bar.querySelector('.fv-msg').textContent = short;
+      document.body.insertBefore(bar, document.body.firstChild);
+      bar.querySelector('.fv-x').addEventListener('click', function () {
+        bar.classList.add('fv-out'); setTimeout(function () { bar.remove(); }, 350); store(keyBar, 'x');
+      });
     }
+
+    /* greeting card, shown once per visitor each season */
+    function card() {
+      var o = document.createElement('div');
+      o.className = 'fv-ov'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-modal', 'true'); o.setAttribute('aria-label', head);
+      o.innerHTML =
+        '<div class="fv-card">' +
+        '<button type="button" class="fv-cx" aria-label="Close">\u00d7</button>' +
+        '<div class="fv-orn" aria-hidden="true"><svg viewBox="0 0 120 150" width="96" height="120"><defs><radialGradient id="fvg" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#fff3c2"/><stop offset=".3" stop-color="#f6c453"/><stop offset=".7" stop-color="#c98a14"/><stop offset="1" stop-color="#7a4b06"/></radialGradient></defs>' +
+        '<line x1="60" y1="0" x2="60" y2="28" stroke="#f6c453" stroke-width="2"/><rect x="50" y="26" width="20" height="14" rx="3" fill="#b5760f"/>' +
+        '<circle cx="60" cy="88" r="48" fill="url(#fvg)"/><ellipse cx="42" cy="68" rx="14" ry="24" fill="#fff" opacity=".3" transform="rotate(25 42 68)"/>' +
+        '<path d="M14 82 Q60 104 106 82 L106 94 Q60 116 14 94Z" fill="#f28c0f"/></svg></div>' +
+        '<div class="fv-kick">AVALON CORPORATE SOLUTIONS</div>' +
+        '<h2 class="fv-h"></h2><p class="fv-p"></p>' +
+        '<button type="button" class="fv-btn">Thank you, and the same to you</button></div>';
+      o.querySelector('.fv-h').textContent = head;
+      o.querySelector('.fv-p').textContent = msg;
+      document.body.appendChild(o);
+      requestAnimationFrame(function () { o.classList.add('on'); });
+      var close = function () { o.classList.remove('on'); setTimeout(function () { o.remove(); }, 400); store(keyCard, 'x'); document.removeEventListener('keydown', esc); };
+      var esc = function (e) { if (e.key === 'Escape') close(); };
+      document.addEventListener('keydown', esc);
+      o.querySelector('.fv-btn').addEventListener('click', close);
+      o.querySelector('.fv-cx').addEventListener('click', close);
+      o.addEventListener('click', function (e) { if (e.target === o) close(); });
+      o.querySelector('.fv-btn').focus();
+    }
+    if (preview || store(keyCard) !== 'x') setTimeout(card, 900);
+
+    /* falling snow: round flakes and six-arm snowflakes; colour follows light or dark mode */
+    if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    var cv = document.createElement('canvas'); cv.className = 'fv-snow'; document.body.appendChild(cv);
+    var x = cv.getContext('2d'), W, H, flakes = [];
+    var size = function () { W = cv.width = innerWidth; H = cv.height = innerHeight; };
+    size(); window.addEventListener('resize', size);
+    var count = innerWidth < 700 ? 34 : 70;
+    for (var i = 0; i < count; i++) flakes.push({
+      x: Math.random() * W, y: Math.random() * H, r: 2 + Math.random() * 6, v: .35 + Math.random() * .9,
+      s: Math.random() * 6, a: Math.random() * 6, spin: (Math.random() - .5) * .02, crystal: Math.random() < .45
+    });
+    function crystal(f) {
+      x.save(); x.translate(f.x, f.y); x.rotate(f.a); x.lineWidth = Math.max(1, f.r / 5); x.lineCap = 'round';
+      x.beginPath();
+      for (var k = 0; k < 6; k++) {
+        x.save(); x.rotate(k * Math.PI / 3);
+        x.moveTo(0, 0); x.lineTo(0, -f.r);
+        x.moveTo(0, -f.r * .55); x.lineTo(f.r * .3, -f.r * .8);
+        x.moveTo(0, -f.r * .55); x.lineTo(-f.r * .3, -f.r * .8);
+        x.restore();
+      }
+      x.stroke(); x.restore();
+    }
+    (function tick() {
+      var dark = document.documentElement.getAttribute('data-theme') === 'dark';
+      var col = dark ? 'rgba(255,255,255,.85)' : 'rgba(86,140,205,.85)';
+      x.clearRect(0, 0, W, H); x.fillStyle = col; x.strokeStyle = col;
+      flakes.forEach(function (f) {
+        f.y += f.v; f.s += .01; f.x += Math.sin(f.s) * .45; f.a += f.spin;
+        if (f.y > H + 10) { f.y = -10; f.x = Math.random() * W; }
+        if (f.crystal) crystal(f); else { x.beginPath(); x.arc(f.x, f.y, f.r / 2.6, 0, 6.3); x.fill(); }
+      });
+      requestAnimationFrame(tick);
+    })();
   })();
 })();
