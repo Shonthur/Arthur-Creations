@@ -142,4 +142,46 @@
     location.reload();
   });
   if (lang === 'lg') { setCookie('/en/lg'); startGoogle(); }
+
+  /* ---- 8. festive greeting: shows by itself 15 December to 5 January, then the site is normal again ---- */
+  (function () {
+    var now = new Date(), m = now.getMonth() + 1, d = now.getDate();
+    var preview = /[?&]festive=1\b/.test(location.search);
+    var season = (m === 12 && d >= 15) || (m === 1 && d <= 5);
+    if (!season && !preview) return;
+    var key = 'av-festive-' + (m === 1 ? now.getFullYear() - 1 : now.getFullYear());
+    if (!preview && store(key) === 'x') return;
+    var msg = (m === 12 && d <= 25 && d >= 15) ? 'Merry Christmas from all of us at Avalon Corporate Solutions.'
+      : (m === 12 && d > 25) ? 'Happy holidays from Avalon Corporate Solutions. Thank you for your trust this year.'
+      : (m === 1) ? 'Happy New Year! Avalon Corporate Solutions wishes you a bright and successful ' + now.getFullYear() + '.'
+      : 'Happy holidays from Avalon Corporate Solutions.';
+    if (preview && !season) msg = 'Merry Christmas from all of us at Avalon Corporate Solutions.';
+    var bar = document.createElement('div');
+    bar.className = 'fv-bar'; bar.setAttribute('role', 'status');
+    bar.innerHTML = '<span class="fv-star" aria-hidden="true">\u2728</span><span class="fv-msg"></span><button type="button" class="fv-x" aria-label="Close greeting">\u00d7</button>';
+    bar.querySelector('.fv-msg').textContent = msg;
+    document.body.insertBefore(bar, document.body.firstChild);
+    bar.querySelector('.fv-x').addEventListener('click', function () {
+      bar.classList.add('fv-out'); setTimeout(function () { bar.remove(); stop(); }, 350); store(key, 'x');
+    });
+    /* gentle snow on the page top, off for people who prefer less motion */
+    var cv = null, raf = 0;
+    function stop() { cancelAnimationFrame(raf); if (cv) cv.remove(); }
+    if (!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) {
+      cv = document.createElement('canvas'); cv.className = 'fv-snow'; document.body.appendChild(cv);
+      var x = cv.getContext('2d'), W, H, flakes = [];
+      var size = function () { W = cv.width = innerWidth; H = cv.height = innerHeight; };
+      size(); window.addEventListener('resize', size);
+      for (var i = 0; i < (innerWidth < 700 ? 28 : 55); i++) flakes.push({ x: Math.random() * W, y: Math.random() * H, r: 1 + Math.random() * 2.4, v: .4 + Math.random() * .9, s: Math.random() * 6 });
+      (function tick() {
+        x.clearRect(0, 0, W, H); x.fillStyle = 'rgba(255,255,255,.8)';
+        flakes.forEach(function (f) {
+          f.y += f.v; f.s += .01; f.x += Math.sin(f.s) * .4;
+          if (f.y > H) { f.y = -5; f.x = Math.random() * W; }
+          x.beginPath(); x.arc(f.x, f.y, f.r, 0, 6.3); x.fill();
+        });
+        raf = requestAnimationFrame(tick);
+      })();
+    }
+  })();
 })();
